@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Monthly Budgets | SpendWise</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+        .navbar {
+            background: #ffffff;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #475569;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #2563eb;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .budget-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 22px;
+        }
+
+        .budget-card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+        }
+
+        .budget-card h2 {
+            font-size: 18px;
+            margin-bottom: 18px;
+        }
+
+        .budget-amount {
+            font-size: 27px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 18px;
+        }
+
+        .budget-info {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-top: 1px solid #f1f5f9;
+            font-size: 14px;
+        }
+
+        .budget-info span:first-child {
+            color: #64748b;
+        }
+
+        .budget-info span:last-child {
+            font-weight: 600;
+        }
+
+        .empty-state {
+            background: #ffffff;
+            padding: 55px 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+        }
+
+        .empty-state h2 {
+            font-size: 21px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            color: #64748b;
+            margin-bottom: 22px;
+            font-size: 14px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 16px 5%;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-links {
+                gap: 14px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .container {
+                margin: 30px auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">SpendWise</div>
+
+        <div class="nav-links">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'transaction_list' %}">Transactions</a>
+            <a href="{% url 'category_list' %}">Categories</a>
+            <a href="{% url 'budget_list' %}" class="active">Budgets</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <div class="page-header">
+            <div>
+                <h1>My Monthly Budgets</h1>
+                <p>Manage your monthly spending limits by category.</p>
+            </div>
+
+            <a href="{% url 'add_budget' %}" class="btn btn-primary">
+                + Add Budget
+            </a>
+        </div>
+
+        {% if budgets %}
+
+            <div class="budget-grid">
+
+                {% for budget in budgets %}
+
+                    <div class="budget-card">
+
+                        <h2>{{ budget.category.name }}</h2>
+
+                        <div class="budget-amount">
+                            ₹{{ budget.amount|floatformat:2 }}
+                        </div>
+
+                        <div class="budget-info">
+                            <span>Month</span>
+                            <span>{{ budget.month}}</span>
+                        </div>
+
+                        <div class="budget-info">
+                            <span>Year</span>
+                            <span>{{ budget.year }}</span>
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h2>No Monthly Budgets Yet</h2>
+
+                <p>
+                    You haven't created any budgets.
+                    Set a monthly spending limit to start managing your expenses.
+                </p>
+
+                <a href="{% url 'add_budget' %}" class="btn btn-primary">
+                    Create Your First Budget
+                </a>
+            </div>
+
+        {% endif %}
+
+        <a href="{% url 'dashboard' %}" class="back-link">
+            ← Back to Dashboard
+        </a>
+
+    </main>
+
+</body>
+</html>

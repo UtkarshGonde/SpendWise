@@ -1,0 +1,1214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SpendWise | Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #1e293b;
+        }
+
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #475569;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover {
+            color: #2563eb;
+        }
+
+        .logout-button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #64748b;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .filter-form select,
+        .filter-form input {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .filter-form input {
+            width: 110px;
+        }
+
+        .primary-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .section {
+            margin-top: 38px;
+        }
+
+        .section-heading {
+            font-size: 21px;
+            margin-bottom: 18px;
+        }
+
+        .section-description {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: -10px;
+            margin-bottom: 18px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 23px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 14px;
+        }
+
+        .amount {
+            font-size: 25px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .income {
+            color: #16a34a;
+        }
+
+        .expense {
+            color: #dc2626;
+        }
+
+        .balance {
+            color: #2563eb;
+        }
+
+        .muted {
+            color: #64748b;
+        }
+
+        .warning {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .notice {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            min-width: 0;
+        }
+
+        .chart-card h3 {
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .chart-card p {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+        }
+
+        .budget-card {
+            background: white;
+            padding: 23px;
+            border-radius: 13px;
+            margin-bottom: 16px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .budget-card h3 {
+            font-size: 17px;
+            margin-bottom: 18px;
+        }
+
+        .budget-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .budget-detail p:first-child {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .budget-detail p:last-child {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #2563eb;
+            border-radius: 10px;
+        }
+
+        .empty-card {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 13px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .empty-card h3 {
+            color: #1e293b;
+            margin-bottom: 9px;
+        }
+
+        .breakdown-list {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .breakdown-item {
+            background: white;
+            padding: 17px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+        }
+
+        .breakdown-item h3 {
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+
+        .breakdown-item small {
+            color: #64748b;
+        }
+
+        .breakdown-value {
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .insight-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid #2563eb;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+            line-height: 1.6;
+        }
+
+        .insight-card p {
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .recent-table-wrapper {
+            overflow-x: auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .recent-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .recent-table th,
+        .recent-table td {
+            padding: 16px 18px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        .recent-table th {
+            color: #64748b;
+            background: #f8fafc;
+        }
+
+        .recent-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .income-badge {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .expense-badge {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .view-all {
+            display: inline-block;
+            margin-top: 16px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .empty-state {
+            margin-top: 30px;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 14px;
+            text-align: center;
+        }
+
+        .empty-state p {
+            color: #64748b;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 1000px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 750px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                padding: 18px 20px;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+
+            .budget-details {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                margin-top: 25px;
+            }
+
+            .chart-card {
+                padding: 18px;
+            }
+
+            .chart-container {
+                height: 260px;
+            }
+
+            .breakdown-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .breakdown-value {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <div class="logo">SpendWise</div>
+
+    <div class="nav-links">
+
+        <a href="{% url 'category_list' %}">Categories</a>
+        <a href="{% url 'transaction_list' %}">Transactions</a>
+        <a href="{% url 'budget_list' %}">Budgets</a>
+
+        <span>Welcome, {{ request.user.username }}</span>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-button">
+                Logout
+            </button>
+        </form>
+
+    </div>
+
+</nav>
+
+<main class="container">
+
+    <!-- Dashboard Header -->
+
+    <section class="welcome">
+
+        <h1>Dashboard</h1>
+
+        <p>
+            Your financial overview for
+            {{ selected_month_name }} {{ selected_year }}.
+        </p>
+
+        <form method="GET" class="filter-form">
+
+            <select name="month">
+                {% for number, name in months %}
+                    <option value="{{ number }}"
+                        {% if selected_month == number %}selected{% endif %}>
+                        {{ name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <input
+                type="number"
+                name="year"
+                value="{{ selected_year }}"
+                min="2000"
+                max="9999"
+            >
+
+            <button type="submit" class="primary-btn">
+                Apply
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- Financial Summary -->
+
+    <section class="cards">
+
+        <div class="card">
+            <h3>Monthly Income</h3>
+            <div class="amount income">
+                ₹{{ summary.monthly_income|floatformat:2 }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Monthly Expenses</h3>
+            <div class="amount expense">
+                ₹{{ summary.monthly_expenses|floatformat:2 }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Monthly Balance</h3>
+            <div class="amount
+                {% if summary.monthly_balance > 0 %}income
+                {% elif summary.monthly_balance < 0 %}expense
+                {% else %}balance{% endif %}">
+                ₹{{ summary.monthly_balance|floatformat:2 }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Monthly Savings Rate</h3>
+            <div class="amount
+                {% if summary.monthly_balance > 0 %}income
+                {% elif summary.monthly_balance < 0 %}expense
+                {% else %}balance{% endif %}">
+                {{ summary.monthly_savings_rate|floatformat:2 }}%
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Average Daily Spending</h3>
+            <div class="amount expense">
+                ₹{{ summary.average_daily_expenses|floatformat:2 }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>All-Time Income</h3>
+            <div class="amount income">
+                ₹{{ summary.total_income|floatformat:2 }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>All-Time Expenses</h3>
+            <div class="amount expense">
+                ₹{{ summary.total_expenses|floatformat:2 }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>All-Time Balance</h3>
+            <div class="amount
+                {% if summary.balance > 0 %}income
+                {% elif summary.balance < 0 %}expense
+                {% else %}balance{% endif %}">
+                ₹{{ summary.balance|floatformat:2 }}
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Balance Warning -->
+
+    {% if summary.monthly_balance < 0 %}
+
+        <div class="warning">
+            ⚠ Your expenses exceed your income this month.
+            Consider reviewing your spending.
+        </div>
+
+    {% elif summary.monthly_balance == 0 and summary.monthly_expenses > 0 %}
+
+        <div class="notice">
+            Your income and expenses are equal this month.
+        </div>
+
+    {% endif %}
+
+    <!-- Financial Health Insights -->
+
+    <section class="section">
+
+        <h2 class="section-heading">Financial Health Insights</h2>
+
+        <p class="section-description">
+            Observations based on your recorded transactions.
+        </p>
+
+        {% for insight in financial_insights %}
+
+            <div class="insight-card">
+                <p>💡 {{ insight }}</p>
+            </div>
+
+        {% empty %}
+
+            <div class="empty-card">
+                No financial insights available yet.
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+    <!-- Monthly Income vs Expenses Chart -->
+
+    <section class="section">
+
+        <h2 class="section-heading">Monthly Financial Comparison</h2>
+
+        <p class="section-description">
+            Compare your income and expenses across the last six months,
+            ending with the selected month.
+        </p>
+
+        <div class="chart-card">
+
+            <h3>Income vs. Expenses</h3>
+
+            <div class="chart-container">
+                <canvas id="comparisonChart"></canvas>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Six Month Trend -->
+
+    <section class="section">
+
+        <h2 class="section-heading">Six-Month Financial Trend</h2>
+
+        <div class="chart-card">
+
+            <h3>Monthly Spending Trend</h3>
+
+            <p>
+                Understand how your expenses change over time.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="trendChart"></canvas>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Category Charts -->
+
+    <section class="section">
+
+        <h2 class="section-heading">Category Analytics</h2>
+
+        <div class="chart-grid">
+
+            <div class="chart-card">
+
+                <h3>Expense Distribution</h3>
+
+                <p>
+                    Percentage contribution of each expense category.
+                </p>
+
+                {% if category_breakdown %}
+
+                    <div class="chart-container">
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-card">
+                        No expense data available.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <div class="chart-card">
+
+                <h3>Income Distribution</h3>
+
+                <p>
+                    Percentage contribution of each income category.
+                </p>
+
+                {% if income_breakdown %}
+
+                    <div class="chart-container">
+                        <canvas id="incomeChart"></canvas>
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-card">
+                        No income data available.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Highest Spending Category -->
+
+    <section class="section">
+
+        <h2 class="section-heading">Expense Category Breakdown</h2>
+
+        {% if category_breakdown %}
+
+            <div class="breakdown-list">
+
+                {% for item in category_breakdown %}
+
+                    <div class="breakdown-item">
+
+                        <div>
+                            <h3>{{ item.category }}</h3>
+                            <small>
+                                {{ item.percentage|floatformat:2 }}%
+                                of total expenses
+                            </small>
+                        </div>
+
+                        <div class="breakdown-value expense">
+                            ₹{{ item.total|floatformat:2 }}
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-card">
+                <h3>No Expenses Recorded</h3>
+                <p>
+                    Add expenses to see your category breakdown.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Budget Tracking -->
+
+    <section class="section">
+
+        <h2 class="section-heading">
+            Budget Tracking — {{ selected_month_name }} {{ selected_year }}
+        </h2>
+
+        {% for item in budget_tracking %}
+
+            <div class="budget-card">
+
+                <h3>{{ item.category }}</h3>
+
+                <div class="budget-details">
+
+                    <div class="budget-detail">
+                        <p>Monthly Budget</p>
+                        <p>₹{{ item.budget_amount|floatformat:2 }}</p>
+                    </div>
+
+                    <div class="budget-detail">
+                        <p>Actual Expenses</p>
+                        <p class="expense">
+                            ₹{{ item.actual_expenses|floatformat:2 }}
+                        </p>
+                    </div>
+
+                    <div class="budget-detail">
+                        <p>Remaining Budget</p>
+                        <p class="{% if item.remaining < 0 %}expense{% else %}income{% endif %}">
+                            ₹{{ item.remaining|floatformat:2 }}
+                        </p>
+                    </div>
+
+                </div>
+
+                <p style="margin-bottom: 12px; font-size: 14px;">
+
+                    Budget Used:
+                    <strong>{{ item.percentage_used|floatformat:2 }}%</strong>
+
+                    {% if item.percentage_used > 100 %}
+                        <span class="expense">
+                            ⚠ Over Budget
+                        </span>
+                    {% else %}
+                        <span class="income">
+                            ✓ Within Budget
+                        </span>
+                    {% endif %}
+
+                </p>
+
+                <div class="progress-track">
+
+                    <div class="progress-bar"
+                         style="width: {% if item.percentage_used > 100 %}100{% elif item.percentage_used < 0 %}0{% else %}{{ item.percentage_used }}{% endif %}%;">
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-card">
+                <h3>No Monthly Budgets</h3>
+                <p>
+                    Create a monthly budget to start tracking your expenses.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+    <!-- Recent Transactions -->
+
+    <section class="section">
+
+        <h2 class="section-heading">Recent Transactions</h2>
+
+        {% if recent_transactions %}
+
+            <div class="recent-table-wrapper">
+
+                <table class="recent-table">
+
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for transaction in recent_transactions %}
+
+                            <tr>
+
+                                <td>{{ transaction.title }}</td>
+
+                                <td>{{ transaction.category.name }}</td>
+
+                                <td>{{ transaction.date|date:"d-m-Y" }}</td>
+
+                                <td>
+                                    {% if transaction.transaction_type == "INCOME" %}
+                                        <span class="type-badge income-badge">
+                                            Income
+                                        </span>
+                                    {% else %}
+                                        <span class="type-badge expense-badge">
+                                            Expense
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td class="{% if transaction.transaction_type == 'INCOME' %}income{% else %}expense{% endif %}">
+                                    {% if transaction.transaction_type == "INCOME" %}
+                                        + ₹{{ transaction.amount|floatformat:2 }}
+                                    {% else %}
+                                        - ₹{{ transaction.amount|floatformat:2 }}
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <a href="{% url 'transaction_list' %}" class="view-all">
+                View All Transactions →
+            </a>
+
+        {% else %}
+
+            <div class="empty-card">
+                <h3>No Recent Transactions</h3>
+                <p>Your latest transactions will appear here.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Empty Month State -->
+
+    {% if not summary.monthly_income and not summary.monthly_expenses %}
+
+        <section class="empty-state">
+
+            <h2>Welcome to SpendWise!</h2>
+
+            <p>
+                No transactions recorded for {{ selected_month_name }}
+                {{ selected_year }}.
+                Add your first transaction to see your analytics.
+            </p>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+<!-- Chart Data and Rendering -->
+
+{{ monthly_trend|json_script:"monthly-trend-data" }}
+{{ category_breakdown|json_script:"expense-category-data" }}
+{{ income_breakdown|json_script:"income-category-data" }}
+
+<script>
+
+    const trendData = JSON.parse(
+        document.getElementById("monthly-trend-data").textContent
+    );
+
+    const expenseData = JSON.parse(
+        document.getElementById("expense-category-data").textContent
+    );
+
+    const incomeData = JSON.parse(
+        document.getElementById("income-category-data").textContent
+    );
+
+    Chart.register(ChartDataLabels);
+
+    const currencyFormatter = new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 2
+    });
+
+    // Monthly Income vs Expenses
+
+    new Chart(document.getElementById("comparisonChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: trendData.map(item => item.month),
+
+            datasets: [
+                {
+                    label: "Income",
+                    data: trendData.map(item => Number(item.income)),
+                    backgroundColor: "#16a34a",
+                    borderRadius: 5
+                },
+                {
+                    label: "Expenses",
+                    data: trendData.map(item => Number(item.expenses)),
+                    backgroundColor: "#ef4444",
+                    borderRadius: 5
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                },
+
+                datalabels: {
+                    display: false
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ": " +
+                                currencyFormatter.format(context.parsed.y);
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+
+    });
+
+    // Six Month Expense Trend
+
+    new Chart(document.getElementById("trendChart"), {
+
+        type: "line",
+
+        data: {
+            labels: trendData.map(item => item.month),
+
+            datasets: [{
+                label: "Monthly Expenses",
+                data: trendData.map(item => Number(item.expenses)),
+                borderColor: "#2563eb",
+                backgroundColor: "rgba(37, 99, 235, 0.12)",
+                fill: true,
+                tension: 0.35,
+                pointRadius: 5
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                },
+
+                datalabels: {
+                    display: false
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return "Expenses: " +
+                                currencyFormatter.format(context.parsed.y);
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+
+    });
+
+    // Expense Category Distribution
+
+    const expenseCanvas = document.getElementById("expenseChart");
+
+    if (expenseCanvas && expenseData.length > 0) {
+
+        new Chart(expenseCanvas, {
+
+            type: "doughnut",
+
+            data: {
+                labels: expenseData.map(item => item.category),
+
+                datasets: [{
+                    data: expenseData.map(item => Number(item.total)),
+                    borderWidth: 2
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+
+                    datalabels: {
+                        color: "#ffffff",
+                        font: {
+                            weight: "bold"
+                        },
+
+                        formatter: function(value, context) {
+                            const values = context.chart.data.datasets[0].data;
+                            const total = values.reduce((sum, item) => sum + item, 0);
+
+                            return total > 0
+                                ? (value / total * 100).toFixed(1) + "%"
+                                : "";
+                        }
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ": " +
+                                    currencyFormatter.format(context.parsed);
+                            }
+                        }
+                    }
+                }
+            }
+
+        });
+
+    }
+
+    // Income Category Distribution
+
+    const incomeCanvas = document.getElementById("incomeChart");
+
+    if (incomeCanvas && incomeData.length > 0) {
+
+        new Chart(incomeCanvas, {
+
+            type: "doughnut",
+
+            data: {
+                labels: incomeData.map(item => item.category),
+
+                datasets: [{
+                    data: incomeData.map(item => Number(item.total)),
+                    borderWidth: 2
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+
+                    datalabels: {
+                        color: "#ffffff",
+                        font: {
+                            weight: "bold"
+                        },
+
+                        formatter: function(value, context) {
+                            const values = context.chart.data.datasets[0].data;
+                            const total = values.reduce((sum, item) => sum + item, 0);
+
+                            return total > 0
+                                ? (value / total * 100).toFixed(1) + "%"
+                                : "";
+                        }
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ": " +
+                                    currencyFormatter.format(context.parsed);
+                            }
+                        }
+                    }
+                }
+            }
+
+        });
+
+    }
+
+</script>
+
+</body>
+</html>

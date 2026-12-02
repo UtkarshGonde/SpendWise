@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Transactions | SpendWise</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            color: #1e3a8a;
+            font-size: 28px;
+        }
+
+        .add-btn, .export-btn {
+            padding: 11px 17px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .add-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .export-btn {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 11px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+        }
+
+        .summary-card h3 {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .summary-card p {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .blue { color: #2563eb; }
+        .green { color: #16a34a; }
+        .red { color: #dc2626; }
+
+        .filter-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto auto;
+            gap: 12px;
+            align-items: center;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .apply-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 17px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .clear-btn {
+            color: #64748b;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+
+        .transaction-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+        }
+
+        .transaction-info h3 {
+            font-size: 17px;
+            margin-bottom: 10px;
+        }
+
+        .details {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .notes {
+            margin-top: 10px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .income-badge {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .expense-badge {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .amount {
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            text-align: right;
+        }
+
+        .income { color: #16a34a; }
+        .expense { color: #dc2626; }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .edit-btn {
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 8px 13px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 8px 13px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .empty-state {
+            background: white;
+            padding: 45px 20px;
+            text-align: center;
+            border-radius: 12px;
+            color: #64748b;
+        }
+
+        .empty-state h3 {
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .pagination a {
+            background: #2563eb;
+            color: white;
+            padding: 9px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .pagination span {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .messages {
+            background: #dcfce7;
+            color: #166534;
+            padding: 12px 16px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 950px) {
+            .summary-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 550px) {
+            body {
+                padding: 18px;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .transaction-card {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .amount {
+                text-align: left;
+            }
+
+            .actions {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>My Transactions</h1>
+
+        <a href="{% url 'add_transaction' %}" class="add-btn">
+            + Add Transaction
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="messages">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Transaction Summary -->
+
+    <div class="summary-cards">
+
+        <div class="summary-card">
+            <h3>Total Transactions</h3>
+            <p class="blue">{{ summary.count }}</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Total Income</h3>
+            <p class="green">₹{{ summary.total_income|floatformat:2 }}</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Total Expenses</h3>
+            <p class="red">₹{{ summary.total_expenses|floatformat:2 }}</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Net Balance</h3>
+            <p class="{% if summary.balance > 0 %}green{% elif summary.balance < 0 %}red{% else %}blue{% endif %}">
+                ₹{{ summary.balance|floatformat:2 }}
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Search and Filters -->
+
+    <div class="filter-card">
+
+        <form method="GET" class="filter-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search transaction..."
+                value="{{ search_query }}"
+            >
+
+            <select name="type">
+                <option value="">All Types</option>
+
+                <option value="INCOME"
+                    {% if selected_type == "INCOME" %}selected{% endif %}>
+                    Income
+                </option>
+
+                <option value="EXPENSE"
+                    {% if selected_type == "EXPENSE" %}selected{% endif %}>
+                    Expense
+                </option>
+            </select>
+
+            <select name="category">
+                <option value="">All Categories</option>
+
+                {% for category in categories %}
+                    <option value="{{ category.id }}"
+                        {% if selected_category == category.id|stringformat:"s" %}
+                            selected
+                        {% endif %}>
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="sort">
+                <option value="newest"
+                    {% if selected_sort == "newest" %}selected{% endif %}>
+                    Newest First
+                </option>
+
+                <option value="oldest"
+                    {% if selected_sort == "oldest" %}selected{% endif %}>
+                    Oldest First
+                </option>
+
+                <option value="highest"
+                    {% if selected_sort == "highest" %}selected{% endif %}>
+                    Highest Amount
+                </option>
+
+                <option value="lowest"
+                    {% if selected_sort == "lowest" %}selected{% endif %}>
+                    Lowest Amount
+                </option>
+            </select>
+
+            <button type="submit" class="apply-btn">
+                Apply
+            </button>
+
+            <a href="{% url 'transaction_list' %}" class="clear-btn">
+                Clear
+            </a>
+
+        </form>
+
+    </div>
+
+    <!-- Transaction History -->
+
+    <h2 class="section-title">Transaction History</h2>
+
+    <a class="export-btn"
+       href="{% url 'transaction_list' %}?{% if filter_query %}{{ filter_query }}&{% endif %}export=csv">
+        ↓ Export CSV
+    </a>
+
+    <br><br>
+
+    {% for transaction in transactions %}
+
+        <div class="transaction-card">
+
+            <div class="transaction-info">
+
+                <h3>{{ transaction.title }}</h3>
+
+                <div class="details">
+
+                    <span>{{ transaction.category.name }}</span>
+
+                    <span>
+                        {{ transaction.date|date:"d-m-Y" }}
+                    </span>
+
+                    {% if transaction.transaction_type == "INCOME" %}
+                        <span class="badge income-badge">INCOME</span>
+                    {% else %}
+                        <span class="badge expense-badge">EXPENSE</span>
+                    {% endif %}
+
+                </div>
+
+                {% if transaction.notes %}
+                    <p class="notes">
+                        {{ transaction.notes }}
+                    </p>
+                {% endif %}
+
+            </div>
+
+            <div>
+
+                <div class="amount
+                    {% if transaction.transaction_type == 'INCOME' %}
+                        income
+                    {% else %}
+                        expense
+                    {% endif %}
+                ">
+                    {% if transaction.transaction_type == 'INCOME' %}
+                        + ₹{{ transaction.amount|floatformat:2 }}
+                    {% else %}
+                        - ₹{{ transaction.amount|floatformat:2 }}
+                    {% endif %}
+                </div>
+
+                <div class="actions">
+
+                    <a
+                        href="{% url 'edit_transaction' transaction.id %}"
+                        class="edit-btn">
+                        Edit
+                    </a>
+
+                    <form method="POST"
+                          action="{% url 'delete_transaction' transaction.id %}">
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            class="delete-btn"
+                            onclick="return confirm('Are you sure you want to delete this transaction?');">
+                            Delete
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty-state">
+            <h3>No Transactions Found</h3>
+            <p>Try changing your filters or add a new transaction.</p>
+        </div>
+
+    {% endfor %}
+
+    <!-- Pagination -->
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+        <div class="pagination">
+
+            {% if page_obj.has_previous %}
+                <a href="?{% if filter_query %}{{ filter_query }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                    Previous
+                </a>
+            {% endif %}
+
+            <span>
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?{% if filter_query %}{{ filter_query }}&{% endif %}page={{ page_obj.next_page_number }}">
+                    Next
+                </a>
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+    <a href="{% url 'dashboard' %}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>
