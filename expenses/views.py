@@ -17,6 +17,7 @@ from expenses.services import (
     TransactionService,
     BudgetService,
 )
+from django.views.decorators.http import require_POST
 
 
 @login_required
@@ -324,6 +325,9 @@ def delete_transaction(request, transaction_id):
 def budget_list(request):
     budgets = BudgetService.get_user_budgets(request.user)
 
+    for budget in budgets:
+        budget.month_name = calendar.month_name[budget.month]
+
     return render(
         request,
         "expenses/budget_list.html",
@@ -391,3 +395,50 @@ def edit_transaction(request, transaction_id):
         "expenses/edit_transaction.html",
         {"form": form, "transaction": transaction}
     )
+
+@login_required
+def edit_budget(request, budget_id):
+    budget = get_object_or_404(
+        Budget,
+        id=budget_id,
+        user=request.user
+    )
+
+    if request.method == "POST":
+        form = BudgetForm(
+            request.POST,
+            instance=budget,
+            user=request.user
+        )
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Budget updated successfully.")
+            return redirect("budget_list")
+
+    else:
+        form = BudgetForm(
+            instance=budget,
+            user=request.user
+        )
+
+    return render(
+        request,
+        "expenses/edit_budget.html",
+        {"form": form, "budget": budget}
+    )
+
+
+@login_required
+@require_POST
+def delete_budget(request, budget_id):
+    budget = get_object_or_404(
+        Budget,
+        id=budget_id,
+        user=request.user
+    )
+
+    budget.delete()
+    messages.success(request, "Budget deleted successfully.")
+
+    return redirect("budget_list")

@@ -20,4 +20,6 @@ urlpatterns = [
 ),
     path("budgets/", views.budget_list, name="budget_list"),
     path("budgets/add/", views.add_budget, name="add_budget"),
+    path("budgets/<int:budget_id>/edit/", views.edit_budget, name="edit_budget"),
+    path("budgets/<int:budget_id>/delete/", views.delete_budget, name="delete_budget"),
 ]
